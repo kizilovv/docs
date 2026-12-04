@@ -49,6 +49,8 @@ openapi: "POST /market/buy"
 
 ## 响应字段
 
+新购买请求成功时返回 HTTP 201。命中缓存的重复请求返回 HTTP 200，并包含原始的 `data.purchase_id` 和逐件结果。请按购买 ID 去重，每笔购买只处理一次。使用[订单查询](/zh-Hans/api-reference/get-orders-info)跟踪交付状态。
+
 <ResponseField name="data" type="object" required>
   <Expandable title="data object">
     <ResponseField name="purchase_id" type="string" required />

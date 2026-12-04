@@ -49,6 +49,8 @@ openapi: "POST /market/buy"
 
 ## Поля ответа
 
+Новая покупка возвращает HTTP 201. При повторе из кэша API возвращает HTTP 200, исходный `data.purchase_id` и результаты по предметам. Учитывайте каждую покупку один раз по её идентификатору. Статус доставки проверяйте через [поиск заказов](/ru/api-reference/get-orders-info).
+
 <ResponseField name="data" type="object" required>
   <Expandable title="data object">
     <ResponseField name="purchase_id" type="string" required />

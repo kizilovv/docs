@@ -2771,16 +2771,27 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Purchase accepted and debited from settled balance.",
+          "200": {
+            "description": "Cached successful purchase for this custom_id. Process data.purchase_id only once across both success statuses.",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "Present and `true` when this response replays an earlier purchase made with the same `custom_id`.",
+                "description": "The original purchase response was replayed.",
                 "schema": {
-                  "type": "boolean"
+                  "type": "string",
+                  "enum": ["true"]
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalBuyResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New purchase accepted and debited from settled balance.",
             "content": {
               "application/json": {
                 "schema": {

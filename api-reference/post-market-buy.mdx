@@ -49,6 +49,8 @@ Save one `custom_id` per withdrawal. A cached success returns `Idempotent-Replay
 
 ## Response fields
 
+A new purchase returns HTTP 201. A cached replay returns HTTP 200 with the original `data.purchase_id` and item results. Record fulfillment once per purchase ID. Follow delivery through [order lookup](/api-reference/get-orders-info).
+
 <ResponseField name="data" type="object" required>
   <Expandable title="data object">
     <ResponseField name="purchase_id" type="string" required />
