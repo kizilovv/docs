@@ -6,6 +6,8 @@ description: "通过 POST /v1/orders 从您的 CSBoard 余额下达自动化订�
 
 通过 CSBoard API 购买可以让您以编程方式获取 CS2 皮肤——直接从您的余额扣款，具备原子超额收费保护和内置幂等性。在您的第一笔订单生效之前，您需要完成一次简短的一次性设置。请按顺序完成以下步骤。
 
+要为与 CSBoard 绑定的 Steam 账户购买饰品，请使用 `POST /v1/orders`。如果您的平台需要将购买的饰品交付给玩家，请使用 [POST /v1/market/buy](/zh-Hans/api-reference/post-market-buy)，并传入玩家的 Steam 交易链接。此方法使用已确认余额，并要求账户具备外部购买权限。
+
 <Warning>
   标准的只读密钥 **永远** 无法消费资金。交易是有意采用「主动启用」模式——泄露或受损的只读密钥在您显式启用之前无法下单或耗尽您的余额。
 </Warning>

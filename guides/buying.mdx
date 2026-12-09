@@ -6,6 +6,8 @@ description: "Place automated orders against your CSBoard balance, protect again
 
 Buying through the CSBoard API lets you acquire CS2 skins programmatically — straight from your balance, with atomic overcharge protection and built-in idempotency. Before your first order goes through, you need to complete a short one-time setup. Follow the steps below in order.
 
+Use `POST /v1/orders` to buy skins for the Steam account linked to your CSBoard profile. If your marketplace delivers a purchase to a player, use [POST /v1/market/buy](/api-reference/post-market-buy) with the player’s Steam trade URL instead. That method spends your confirmed balance and requires external buying access.
+
 <Warning>
   A standard read key can **never** spend money. Trading is deliberately opt-in — a leaked or compromised read key cannot place orders or drain your balance until you explicitly enable it.
 </Warning>
