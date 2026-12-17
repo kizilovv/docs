@@ -128,6 +128,7 @@ curl -X POST https://csboard.com/v1/market/buy \
 | 403 | `external_buy_disabled` | Kill-switch выключен; эндпоинт сейчас недоступен. |
 | 403 | `trading_not_enabled` | Покупки не включены для этого ключа. |
 | 403 | `account_restricted` | Эндпоинт требует аккаунт без истории реверсов. |
+| 403 | `recipient_trade_banned` | У Steam-аккаунта получателя трейд-бан. **Ничего не списано.** В теле — `until` (ISO 8601): до этого времени покупки на этот аккаунт отклоняются. Остальных получателей это не касается. |
 | 409 | `item_unavailable` | Один или несколько предметов больше недоступны. Включает `unavailable_ids[]`, а для CS2 может включать и `unknown_ids[]`. См. [«Недоступные предметы»](#unavailable-items) ниже. |
 | 409 | `price_moved` | Живой итог превысил верхнюю границу. Включает `quoted_max_usd`, `current_total_usd` и `items[]`. |
 | 409 | `idempotency_in_progress` | Запрос с этим `custom_id` ещё обрабатывается. |

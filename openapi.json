@@ -1943,6 +1943,14 @@
                       "detail": "Buying via API is disabled for this key. Enable it at https://csboard.com/profile?tab=api"
                     }
                   },
+                  "recipient_trade_banned": {
+                    "summary": "Receiving Steam account is trade banned",
+                    "value": {
+                      "code": "recipient_trade_banned",
+                      "detail": "The receiving Steam account has a trade ban. Nothing was charged. Buys to it are refused until `until`; other recipients are not affected.",
+                      "until": "2026-12-18T09:30:00.000Z"
+                    }
+                  },
                   "account_restricted": {
                     "summary": "Account restricted",
                     "value": {
@@ -2934,6 +2942,14 @@
                     "value": {
                       "code": "trading_not_enabled",
                       "detail": "Enable buying for this key in your profile."
+                    }
+                  },
+                  "recipient_trade_banned": {
+                    "summary": "Receiving Steam account is trade banned",
+                    "value": {
+                      "code": "recipient_trade_banned",
+                      "detail": "The receiving Steam account has a trade ban. Nothing was charged. Buys to it are refused until `until`; other recipients are not affected.",
+                      "until": "2026-12-18T09:30:00.000Z"
                     }
                   },
                   "account_restricted": {

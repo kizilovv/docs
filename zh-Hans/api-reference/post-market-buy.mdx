@@ -128,6 +128,7 @@ curl -X POST https://csboard.com/v1/market/buy \
 | 403 | `external_buy_disabled` | 熔断开关已关闭；此端点当前已禁用。 |
 | 403 | `trading_not_enabled` | 该密钥未启用购买功能。 |
 | 403 | `account_restricted` | 此端点要求账户处于不可撤销状态干净。 |
+| 403 | `recipient_trade_banned` | 收货方的 Steam 账户已被禁止交易。**未扣款。** 响应体包含 `until`（ISO 8601）：在此之前，发往该账户的购买都会被拒绝。其他收货方不受影响。 |
 | 409 | `item_unavailable` | 一个或多个商品已不再可用。返回中包含 `unavailable_ids[]`，CS2 购买还可能包含 `unknown_ids[]`。参见下方 [不可用的商品](#unavailable-items)。 |
 | 409 | `price_moved` | 实时总价超过上限。返回中包含 `quoted_max_usd`、`current_total_usd` 以及 `items[]`。 |
 | 409 | `idempotency_in_progress` | 具有该 `custom_id` 的请求仍在处理中。 |

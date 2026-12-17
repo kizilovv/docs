@@ -4,6 +4,14 @@ sidebarTitle: "Overview"
 description: "Product updates, new features, and fixes for the CSBoard API."
 ---
 
+<Update label="December 17, 2026">
+
+## Changes
+
+- [`POST /v1/market/buy`](/api-reference/post-market-buy) and [`POST /v1/orders`](/api-reference/post-orders) answer `403 recipient_trade_banned` when the receiving Steam account has a trade ban. Nothing is charged. The body carries `until`: stop buying for that recipient until then. Your other recipients are not affected.
+
+</Update>
+
 <Update label="November 25, 2026">
 
 ## New features

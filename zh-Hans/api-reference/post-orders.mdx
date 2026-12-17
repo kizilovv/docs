@@ -154,6 +154,7 @@ curl -X POST https://csboard.com/v1/orders \
 | 402 | `kyc_required` | 本次购买需要先完成身份验证。响应体包含 `kyc_url`。 |
 | 403 | `trading_not_enabled` | 该 API 密钥未启用购买功能。请在您的个人资料中启用。 |
 | 403 | `account_restricted` | 账户受限。请联系客服。 |
+| 403 | `recipient_trade_banned` | 收货方的 Steam 账户已被禁止交易。**未扣款。** 响应体包含 `until`（ISO 8601）：在此之前，发往该账户的购买都会被拒绝。其他收货方不受影响。 |
 | 409 | `price_moved` | 实时总额超过了 `max_price_usd`。订单被拒绝，未扣款。响应体包含 `quoted_max_usd`、`current_total_usd` 以及每件商品的实时价格。 |
 | 409 | `item_unavailable` | 商品在您的订单到达前已离开目录。响应体可能包含 `unavailable_ids`，CS2 订单还可能包含 `unknown_ids`。参见下方 [不可用的商品](#unavailable-items)。 |
 | 409 | `idempotency_in_progress` | 等待 Retry-After 指定的时间，然后查询原订单。 |

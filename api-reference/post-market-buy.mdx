@@ -126,6 +126,7 @@ curl -X POST https://csboard.com/v1/market/buy \
 | 403 | `external_buy_disabled` | Kill-switch is off; the endpoint is currently disabled. |
 | 403 | `trading_not_enabled` | Buying is not enabled for this key. |
 | 403 | `account_restricted` | The endpoint requires a reversal-clean account. |
+| 403 | `recipient_trade_banned` | The receiving Steam account has a trade ban. **Nothing was charged.** The body carries `until` (ISO 8601): buys to that account are refused until then. Other recipients are not affected. |
 | 409 | `item_unavailable` | One or more items are no longer available. Includes `unavailable_ids[]` and, for CS2, may include `unknown_ids[]`. See [unavailable items](#unavailable-items) below. |
 | 409 | `price_moved` | Live total exceeded the ceiling. Includes `quoted_max_usd`, `current_total_usd`, and `items[]`. |
 | 409 | `idempotency_in_progress` | A request with this `custom_id` is still being processed. |

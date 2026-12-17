@@ -154,6 +154,7 @@ curl -X POST https://csboard.com/v1/orders \
 | 402 | `kyc_required` | The purchase needs identity verification first. The body carries `kyc_url`. |
 | 403 | `trading_not_enabled` | The API key does not have buying enabled. Enable it in your profile. |
 | 403 | `account_restricted` | The account is restricted. Contact support. |
+| 403 | `recipient_trade_banned` | The receiving Steam account has a trade ban. **Nothing was charged.** The body carries `until` (ISO 8601): buys to that account are refused until then. Other recipients are not affected. |
 | 409 | `price_moved` | The live total exceeded `max_price_usd`. Order rejected; no charge made. The body carries `quoted_max_usd`, `current_total_usd` and the live price of each item. |
 | 409 | `item_unavailable` | An item left the catalogue before your order landed. The body may carry `unavailable_ids` and, for CS2, `unknown_ids`. See [unavailable items](#unavailable-items) below. |
 | 409 | `idempotency_in_progress` | Wait for Retry-After, then check the original order. |

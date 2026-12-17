@@ -4,6 +4,14 @@ sidebarTitle: "概览"
 description: "CSBoard API 的产品更新、新功能和修复。"
 ---
 
+<Update label="2026 年 12 月 17 日">
+
+## 变更
+
+- 当收货方的 Steam 账户被禁止交易时，`POST /v1/market/buy` 和 `POST /v1/orders` 返回 `403 recipient_trade_banned`。不会扣款。响应体包含 `until`：在此之前请勿为该收货方购买。其他收货方不受影响。
+
+</Update>
+
 <Update label="2026 年 11 月 23 日">
 
 ## 变更
