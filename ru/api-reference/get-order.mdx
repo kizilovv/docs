@@ -49,7 +49,7 @@ openapi: "GET /orders/{id}"
 <ResponseField name="created_at" type="datetime" required />
 <ResponseField name="updated_at" type="datetime | null" />
 <ResponseField name="items" type="OrderItem[]" required>
-  Разбивка по предметам. Каждый предмет содержит `market_hash_name`, `price_usd`, `status` (`hold` | `delivering` | `delivered` | `returned`), `tradable_at`, `return_reason`, `steam_trade_offer_id` и `steam_trade_offer_finished_at`.
+  Разбивка по предметам. Каждый предмет содержит `market_hash_name`, `price_usd`, `status` (`hold` | `delivering` | `delivered` | `returned`), `tradable_at`, `return_reason`, `reversed_by`, `reversed_at` (см. [Откат после доставки](/ru/api-reference/get-orders#reversed-after-delivery)), `steam_trade_offer_id` и `steam_trade_offer_finished_at`.
 </ResponseField>
 
 ## Пример запроса
@@ -85,6 +85,8 @@ curl https://csboard.com/v1/orders/ord_01J9Z3K8Q2 \
       "status": "delivered",
       "tradable_at": "2026-07-06T12:00:00Z",
       "return_reason": null,
+      "reversed_by": null,
+      "reversed_at": null,
       "steam_trade_offer_id": "5512345678",
       "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
     }

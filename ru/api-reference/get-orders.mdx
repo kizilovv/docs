@@ -100,6 +100,12 @@ openapi: "GET /orders"
         <ResponseField name="return_reason" type="string | null">
           Причина возврата предмета, если `status` равен `returned`. Одно из: `trade_timeout`, `declined`, `expired`, `rolled_back`, `unavailable`.
         </ResponseField>
+        <ResponseField name="reversed_by" type="string | null">
+          Кто откатил трейд в Steam после доставки предмета: `seller` (продавец), `buyer` (получатель) или `unknown`, если сторона не подтверждена. `null`, если отката не зафиксировано. Может быть заполнено, даже когда `status` остаётся `delivered`. См. [Откат после доставки](/ru/api-reference/get-orders#reversed-after-delivery).
+        </ResponseField>
+        <ResponseField name="reversed_at" type="datetime | null">
+          Когда откат зафиксирован у нас, либо `null`. Это может быть позже самого отката.
+        </ResponseField>
         <ResponseField name="steam_trade_offer_id" type="string | null" />
         <ResponseField name="steam_trade_offer_finished_at" type="datetime | null" />
       </Expandable>
@@ -153,6 +159,8 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
           "status": "delivered",
           "tradable_at": "2026-07-06T12:00:00Z",
           "return_reason": null,
+          "reversed_by": null,
+          "reversed_at": null,
           "steam_trade_offer_id": "5512345678",
           "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
         }
@@ -160,6 +168,39 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
     }
   ],
   "meta": { "next_cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFEyIn0=", "per_page": 50 }
+}
+```
+
+<a id="reversed-after-delivery" />
+## Откат после доставки
+
+Steam позволяет любой из сторон откатить трейд CS2 в течение 7 дней. Кто это сделал, показывают два поля предмета в заказе:
+
+- `reversed_by`: `seller` (продавец), `buyer` (аккаунт, получивший предмет) или `unknown`. `null` означает, что отката не зафиксировано.
+- `reversed_at`: когда откат зафиксирован у нас.
+
+`unknown` означает, что предмет откатили, но сторона не подтверждена. Мы её не угадываем, поэтому при `unknown` не возлагайте ответственность ни на одну из сторон.
+
+Откаченный предмет может быть в заказе со статусом `completed`, а его собственный `status` может быть `returned` или оставаться `delivered`. Проверяйте `reversed_by`, а не `status` и не `fail_side`. О возврате денег эти поля не говорят: для этого есть `refund` у заказа. Если в заказе несколько предметов и мы не можем определить, какой из них откатили, оба поля остаются `null` у всех.
+
+Вебхук содержит те же поля, но откат, при котором `status` остаётся `delivered`, не всегда отправляет `order.updated`. Чтобы не пропустить зафиксированный откат, дополнительно запрашивайте недавние заказы здесь.
+
+```json
+{
+  "order_id": "ord_01J9Z3K8Q2",
+  "status": "completed",
+  "fail_reason": null,
+  "fail_side": null,
+  "refund": null,
+  "items": [
+    {
+      "market_hash_name": "AK-47 | Redline (Minimal Wear)",
+      "status": "delivered",
+      "return_reason": null,
+      "reversed_by": "buyer",
+      "reversed_at": "2026-12-17T16:17:44.343Z"
+    }
+  ]
 }
 ```
 
@@ -184,7 +225,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
 | `offer_expired` | `recipient` | Трейд-оффер не приняли вовремя. |
 | `seller_did_not_deliver` | `seller` | Продавец не отправил предмет вовремя. Купите другой листинг. |
 | `seller_cancelled` | `seller` | Продавец отменил продажу (P2P). Купите другой листинг. |
-| `rolled_back` | `seller` | Трейд откатили в Steam уже после доставки (P2P). |
+| `rolled_back` | `seller` | Трейд откатили в Steam уже после доставки (P2P). `fail_side` здесь всегда `seller`, кто бы ни откатил: смотрите `reversed_by` у предмета. |
 | `cancelled_by_buyer` | `buyer` | Заказ отменён по вашему запросу. |
 | `listing_gone` | `market` | Листинг продали в другом месте раньше, чем прошла покупка. Купите другой листинг. |
 | `market_unavailable` | `market` | Маркетплейс, где находился листинг, был недоступен. Повторите чуть позже. |

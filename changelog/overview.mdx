@@ -4,6 +4,14 @@ sidebarTitle: "Overview"
 description: "Product updates, new features, and fixes for the CSBoard API."
 ---
 
+<Update label="December 22, 2026">
+
+## New features
+
+- Order items have two new fields, `reversed_by` (`seller`, `buyer`, `unknown` or `null`) and `reversed_at`. They tell you who reversed a trade in Steam after delivery, on `completed` orders too. `unknown` means the side is not confirmed. They are in [`GET /v1/orders`](/api-reference/get-orders#reversed-after-delivery), `GET /v1/orders/info`, `GET /v1/orders/{id}` and the `order.updated` webhook. No existing field changed: `fail_side` is still `seller` for every `rolled_back`, so use `reversed_by` to find the side.
+
+</Update>
+
 <Update label="December 17, 2026">
 
 ## Changes

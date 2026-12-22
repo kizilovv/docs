@@ -119,6 +119,12 @@ The orders endpoint returns your purchase history, newest first, using keyset pa
         <ResponseField name="return_reason" type="string | null">
           Why the item was returned, if `status` is `returned`. One of: `trade_timeout`, `declined`, `expired`, `rolled_back`, `unavailable`.
         </ResponseField>
+        <ResponseField name="reversed_by" type="string | null">
+          Who reversed the Steam trade after the item was delivered: `seller`, `buyer` (the recipient), or `unknown` when the side is not confirmed. `null` if no reversal is on record. It can be set while `status` is still `delivered`. See [Reversed after delivery](/api-reference/get-orders#reversed-after-delivery).
+        </ResponseField>
+        <ResponseField name="reversed_at" type="datetime | null">
+          When the reversal was recorded on our side, or `null`. This can be later than the reversal itself.
+        </ResponseField>
         <ResponseField name="steam_trade_offer_id" type="string | null" />
         <ResponseField name="steam_trade_offer_finished_at" type="datetime | null" />
       </Expandable>
@@ -173,6 +179,8 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
           "status": "delivered",
           "tradable_at": "2026-07-06T12:00:00Z",
           "return_reason": null,
+          "reversed_by": null,
+          "reversed_at": null,
           "steam_trade_offer_id": "5512345678",
           "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
         }
@@ -206,6 +214,8 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
           "status": "returned",
           "tradable_at": null,
           "return_reason": "unavailable",
+          "reversed_by": null,
+          "reversed_at": null,
           "steam_trade_offer_id": null,
           "steam_trade_offer_finished_at": null
         }
@@ -213,6 +223,39 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
     }
   ],
   "meta": { "next_cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFEyIn0=", "per_page": 50 }
+}
+```
+
+<a id="reversed-after-delivery" />
+## Reversed after delivery
+
+Steam lets either side reverse a CS2 trade for 7 days. To find out who did it, read these two fields on the order item:
+
+- `reversed_by`: `seller`, `buyer` (the account that received the item), or `unknown`. `null` means no reversal is on record.
+- `reversed_at`: when the reversal was recorded on our side.
+
+`unknown` means the item was reversed, but the side is not confirmed. We never guess it, so do not hold either side responsible on `unknown`.
+
+A reversed item can sit in a `completed` order, and its `status` can be `returned` or still `delivered`. Check `reversed_by`, not `status` or `fail_side`. These fields say nothing about a refund: read `refund` on the order for that. If an order has several items and we cannot tell which one was reversed, both fields stay `null` on all of them.
+
+The webhook carries the same fields, but a reversal that leaves `status` at `delivered` does not always send an `order.updated`. To catch every recorded reversal, also read recent orders here.
+
+```json
+{
+  "order_id": "ord_01J9Z3K8Q2",
+  "status": "completed",
+  "fail_reason": null,
+  "fail_side": null,
+  "refund": null,
+  "items": [
+    {
+      "market_hash_name": "AK-47 | Redline (Minimal Wear)",
+      "status": "delivered",
+      "return_reason": null,
+      "reversed_by": "buyer",
+      "reversed_at": "2026-12-17T16:17:44.343Z"
+    }
+  ]
 }
 ```
 
@@ -237,7 +280,7 @@ A `failed` or `cancelled` order says why in three fields. All three are `null` o
 | `offer_expired` | `recipient` | The trade offer was not accepted in time. |
 | `seller_did_not_deliver` | `seller` | The seller did not send the item in time. Buy another listing. |
 | `seller_cancelled` | `seller` | The seller cancelled the sale (P2P). Buy another listing. |
-| `rolled_back` | `seller` | The trade was reversed in Steam after delivery (P2P). |
+| `rolled_back` | `seller` | The trade was reversed in Steam after delivery (P2P). `fail_side` is always `seller` here, whoever reversed it: read `reversed_by` on the item. |
 | `cancelled_by_buyer` | `buyer` | The order was cancelled at your request. |
 | `listing_gone` | `market` | The listing sold elsewhere before the purchase went through. Buy another listing. |
 | `market_unavailable` | `market` | The marketplace holding the listing was unavailable. Retry shortly. |

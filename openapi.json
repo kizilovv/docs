@@ -1596,6 +1596,8 @@
                           "status": "delivered",
                           "tradable_at": "2026-07-06T12:00:00Z",
                           "return_reason": null,
+                          "reversed_by": null,
+                          "reversed_at": null,
                           "steam_trade_offer_id": "5512345678",
                           "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
                         }
@@ -2308,6 +2310,8 @@
                       "status": "delivered",
                       "tradable_at": "2026-07-06T12:00:00Z",
                       "return_reason": null,
+                      "reversed_by": null,
+                      "reversed_at": null,
                       "steam_trade_offer_id": "5512345678",
                       "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
                     }
@@ -7526,6 +7530,27 @@
               null
             ],
             "description": "Why the item was returned, if its status is `returned`."
+          },
+          "reversed_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "seller",
+              "buyer",
+              "unknown",
+              null
+            ],
+            "description": "Who reversed the Steam trade after the item was delivered. `buyer` is the recipient; `unknown` means the side is not confirmed. `null` if no reversal is on record. Can be set while `status` is still `delivered`."
+          },
+          "reversed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the reversal was recorded on our side, or null."
           },
           "steam_trade_offer_id": {
             "type": [

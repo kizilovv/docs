@@ -100,6 +100,12 @@ orders 端点返回您的购买历史，按时间倒序排列，使用键集分�
         <ResponseField name="return_reason" type="string | null">
           当 `status` 为 `returned` 时，说明商品被退回的原因。可选值：`trade_timeout`、`declined`、`expired`、`rolled_back`、`unavailable` 之一。
         </ResponseField>
+        <ResponseField name="reversed_by" type="string | null">
+          物品交付后，是谁在 Steam 中撤回了交易：`seller`（卖家）、`buyer`（收货方），或在无法确认是哪一方时为 `unknown`。没有撤回记录时为 `null`。即使 `status` 仍为 `delivered`，该字段也可能有值。参见[交付后被撤回](/zh-Hans/api-reference/get-orders#reversed-after-delivery)。
+        </ResponseField>
+        <ResponseField name="reversed_at" type="datetime | null">
+          我方记录到撤回的时间，否则为 `null`。可能晚于实际撤回时间。
+        </ResponseField>
         <ResponseField name="steam_trade_offer_id" type="string | null" />
         <ResponseField name="steam_trade_offer_finished_at" type="datetime | null" />
       </Expandable>
@@ -153,6 +159,8 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
           "status": "delivered",
           "tradable_at": "2026-07-06T12:00:00Z",
           "return_reason": null,
+          "reversed_by": null,
+          "reversed_at": null,
           "steam_trade_offer_id": "5512345678",
           "steam_trade_offer_finished_at": "2026-06-29T17:15:40Z"
         }
@@ -160,6 +168,39 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
     }
   ],
   "meta": { "next_cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFEyIn0=", "per_page": 50 }
+}
+```
+
+<a id="reversed-after-delivery" />
+## 交付后被撤回
+
+Steam 允许任何一方在 7 天内撤回 CS2 交易。要了解是谁撤回的，请查看订单商品上的两个字段：
+
+- `reversed_by`：`seller`（卖家）、`buyer`（收到物品的账户）或 `unknown`。`null` 表示没有撤回记录。
+- `reversed_at`：我方记录到撤回的时间。
+
+`unknown` 表示物品已被撤回，但无法确认是哪一方。我们不会猜测，因此遇到 `unknown` 时，请勿认定任何一方负有责任。
+
+被撤回的商品可能位于状态为 `completed` 的订单中，其自身的 `status` 可能是 `returned`，也可能仍为 `delivered`。请检查 `reversed_by`，而不是 `status` 或 `fail_side`。这两个字段不代表退款情况：退款请查看订单的 `refund`。如果订单包含多件商品，而我们无法确定被撤回的是哪一件，则所有商品的这两个字段均为 `null`。
+
+Webhook 包含相同的字段，但如果撤回后 `status` 仍为 `delivered`，则不一定会发送 `order.updated`。为避免遗漏已记录的撤回，请同时通过本接口查询近期订单。
+
+```json
+{
+  "order_id": "ord_01J9Z3K8Q2",
+  "status": "completed",
+  "fail_reason": null,
+  "fail_side": null,
+  "refund": null,
+  "items": [
+    {
+      "market_hash_name": "AK-47 | Redline (Minimal Wear)",
+      "status": "delivered",
+      "return_reason": null,
+      "reversed_by": "buyer",
+      "reversed_at": "2026-12-17T16:17:44.343Z"
+    }
+  ]
 }
 ```
 
@@ -184,7 +225,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
 | `offer_expired` | `recipient` | 交易报价未在规定时间内被接受。 |
 | `seller_did_not_deliver` | `seller` | 卖家未按时发送物品。请购买其他挂单。 |
 | `seller_cancelled` | `seller` | 卖家取消了出售（P2P）。请购买其他挂单。 |
-| `rolled_back` | `seller` | 交付后，该交易在 Steam 中被撤回（P2P）。 |
+| `rolled_back` | `seller` | 交付后，该交易在 Steam 中被撤回（P2P）。无论由谁撤回，此处的 `fail_side` 始终为 `seller`：请查看商品的 `reversed_by`。 |
 | `cancelled_by_buyer` | `buyer` | 订单已按您的请求取消。 |
 | `listing_gone` | `market` | 在购买完成之前，该挂单已在别处售出。请购买其他挂单。 |
 | `market_unavailable` | `market` | 该挂单所在的市场暂时不可用。请稍后重试。 |

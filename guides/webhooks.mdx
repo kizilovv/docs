@@ -154,6 +154,8 @@ Every delivery has the same envelope. `data` is exactly the object `GET /v1/orde
         "status": "hold",
         "tradable_at": "2026-08-08T12:03:58.000Z",
         "return_reason": null,
+        "reversed_by": null,
+        "reversed_at": null,
         "steam_trade_offer_id": null,
         "steam_trade_offer_finished_at": null
       },
@@ -163,6 +165,8 @@ Every delivery has the same envelope. `data` is exactly the object `GET /v1/orde
         "status": "delivered",
         "tradable_at": null,
         "return_reason": null,
+        "reversed_by": null,
+        "reversed_at": null,
         "steam_trade_offer_id": "7654321098",
         "steam_trade_offer_finished_at": "2026-07-31T12:04:10.000Z"
       }
@@ -210,11 +214,17 @@ Every delivery has the same envelope. `data` is exactly the object `GET /v1/orde
 | `status` | string | `delivering` · `hold` · `delivered` · `returned`. |
 | `tradable_at` | string \| null | **Per-item hold end time** — when this specific skin leaves its Steam trade lock. Null unless `status` is `hold`. |
 | `return_reason` | string \| null | On `returned`: `trade_timeout` · `declined` · `expired` · `rolled_back` · `unavailable`. |
+| `reversed_by` | string \| null | Who reversed the trade after delivery: `seller` · `buyer` · `unknown` (side not confirmed). `null` if no reversal is on record. See [Reversed after delivery](/api-reference/get-orders#reversed-after-delivery). |
+| `reversed_at` | string (ISO 8601) \| null | When the reversal was recorded on our side. |
 | `steam_trade_offer_id` | string \| null | The Steam trade offer id, once one exists. |
 | `steam_trade_offer_finished_at` | string (ISO 8601) \| null | When that offer was accepted or closed. |
 
 <Note>
   A `hold` order is not a stuck order. The items are bought and paid for; Steam will not let them move until `hold_until`. If the account is set to auto-claim they release on their own, otherwise call `POST /v1/orders/{id}/claim` once `hold_until` has passed.
+</Note>
+
+<Note>
+  A reversal that leaves the item's `status` at `delivered` does not always send an `order.updated`. To catch every recorded reversal, also read recent orders with [`GET /v1/orders`](/api-reference/get-orders) and check `reversed_by`.
 </Note>
 
 ---

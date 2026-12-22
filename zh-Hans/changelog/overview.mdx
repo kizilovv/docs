@@ -4,6 +4,14 @@ sidebarTitle: "概览"
 description: "CSBoard API 的产品更新、新功能和修复。"
 ---
 
+<Update label="2026 年 12 月 22 日">
+
+## 新功能
+
+- 订单商品新增两个字段：`reversed_by`（`seller`、`buyer`、`unknown` 或 `null`）和 `reversed_at`。它们说明交付后是谁在 Steam 中撤回了交易，`completed` 订单也适用。`unknown` 表示无法确认是哪一方。这些字段出现在 [`GET /v1/orders`](/zh-Hans/api-reference/get-orders#reversed-after-delivery)、`GET /v1/orders/info`、`GET /v1/orders/{id}` 以及 `order.updated` webhook 中。现有字段没有变化：所有 `rolled_back` 的 `fail_side` 仍为 `seller`，因此请通过 `reversed_by` 判断是哪一方。
+
+</Update>
+
 <Update label="2026 年 12 月 17 日">
 
 ## 变更

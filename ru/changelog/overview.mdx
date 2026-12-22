@@ -4,6 +4,14 @@ sidebarTitle: "Обзор"
 description: "Обновления продукта, новые возможности и исправления CSBoard API."
 ---
 
+<Update label="22 декабря 2026">
+
+## Новые возможности
+
+- У предметов в заказе появились поля `reversed_by` (`seller`, `buyer`, `unknown` или `null`) и `reversed_at`. Они показывают, кто откатил трейд в Steam после доставки, в том числе в заказах со статусом `completed`. `unknown` означает, что сторона не подтверждена. Поля есть в [`GET /v1/orders`](/ru/api-reference/get-orders#reversed-after-delivery), `GET /v1/orders/info`, `GET /v1/orders/{id}` и вебхуке `order.updated`. Существующие поля не изменились: `fail_side` для любого `rolled_back` по-прежнему `seller`, поэтому сторону смотрите в `reversed_by`.
+
+</Update>
+
 <Update label="17 декабря 2026">
 
 ## Изменения
