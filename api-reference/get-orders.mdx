@@ -80,6 +80,9 @@ The orders endpoint returns your purchase history, newest first, using keyset pa
     <ResponseField name="fail_message" type="string | null">
       One English sentence: what happened and what to do. Show it to a person; branch on `fail_reason`, since the wording can change. `null` unless `status` is `failed` or `cancelled`.
     </ResponseField>
+    <ResponseField name="fail_cause" type="string | null">
+      Set only when `fail_reason` is `unavailable`, `null` otherwise: what stood behind it, such as `offer_not_sent` or `temporary_problem`. See the [list of causes](/api-reference/get-orders#fail-causes).
+    </ResponseField>
     <ResponseField name="refund" type="Refund | null">
       Money credited back for this order, or `null` if none was.
 
@@ -169,6 +172,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
       "fail_reason": null,
       "fail_side": null,
       "fail_message": null,
+      "fail_cause": null,
       "refund": null,
       "created_at": "2026-06-29T17:12:04Z",
       "updated_at": "2026-06-29T17:15:40Z",
@@ -200,6 +204,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
       "fail_reason": "listing_gone",
       "fail_side": "market",
       "fail_message": "The listing was sold elsewhere before the purchase went through. Buy another listing.",
+      "fail_cause": null,
       "refund": {
         "amount_usd": 1.28,
         "refunded_at": "2026-06-29T17:20:11Z",
@@ -262,11 +267,12 @@ The webhook carries the same fields, but a reversal that leaves `status` at `del
 <a id="fail-reasons" />
 ## Why an order failed
 
-A `failed` or `cancelled` order says why in three fields. All three are `null` on every other status.
+A `failed` or `cancelled` order says why in the fields below. All of them are `null` on every other status.
 
 - `fail_reason` — a code to branch on, from the table below.
 - `fail_side` — who has to act: `recipient`, `seller`, `buyer` or `market`.
 - `fail_message` — one English sentence saying what happened and what to do. Show it to a person; branch on `fail_reason`.
+- `fail_cause` — what stood behind `unavailable`, from the [second table](#fail-causes). `null` for every other `fail_reason`.
 
 | `fail_reason` | `fail_side` | What happened and what to do |
 |---|---|---|
@@ -284,9 +290,26 @@ A `failed` or `cancelled` order says why in three fields. All three are `null` o
 | `cancelled_by_buyer` | `buyer` | The order was cancelled at your request. |
 | `listing_gone` | `market` | The listing sold elsewhere before the purchase went through. Buy another listing. |
 | `market_unavailable` | `market` | The marketplace holding the listing was unavailable. Retry shortly. |
-| `unavailable` | `market` | The item could not be delivered, and no more specific cause is known. |
+| `unavailable` | `market` | The item could not be delivered. Read [`fail_cause`](#fail-causes) for what stood behind it. |
 
 The list may grow. Treat a `fail_reason` you do not know as `unavailable`. The item-level `return_reason` is unchanged.
+
+<a id="fail-causes" />
+### What is behind `unavailable`
+
+When `fail_reason` is `unavailable`, `fail_cause` narrows it down. `fail_reason`, `fail_side` and `fail_message` stay as they are, so nothing changes if you ignore this field. It is `null` for every other `fail_reason`. Treat a value you do not know as `unknown`.
+
+| `fail_cause` | What happened and what to do |
+|---|---|
+| `offer_not_sent` | The trade offer could not be sent, and it is not known whose side stopped it. Buy another listing. If it repeats for one recipient, check that account. |
+| `seller_did_not_deliver` | The seller could not hand over the item. Buy another listing. |
+| `recipient_cannot_trade` | The recipient's Steam account cannot trade right now. Buying again for this account fails until Steam lifts it. |
+| `invalid_trade_url` | The recipient's trade URL is no longer valid. Take the current one and buy again. |
+| `price_changed` | The price changed before the purchase went through. Buy another listing. |
+| `listing_gone` | The listing was taken before the purchase went through. Buy another listing. |
+| `cancelled_by_buyer` | You cancelled the order before it was delivered. |
+| `temporary_problem` | A temporary problem stopped the purchase. Retry shortly or buy another listing. |
+| `unknown` | No more specific cause is known. |
 
 A failed order, trimmed to the fields that matter here:
 
@@ -297,6 +320,7 @@ A failed order, trimmed to the fields that matter here:
   "fail_reason": "recipient_inventory_private",
   "fail_side": "recipient",
   "fail_message": "The recipient's Steam inventory is private, so the trade could not be sent. Set Inventory to Public in the recipient's Steam privacy settings and buy again.",
+  "fail_cause": null,
   "refund": {
     "amount_usd": 0.24,
     "refunded_at": "2026-10-25T20:53:26.386Z",

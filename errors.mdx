@@ -79,7 +79,7 @@ Note the field is **`detail`**, not `message`. Match on `code` — it is stable 
 | 500 | `order_failed` | Unexpected failure. | Check `GET /v1/orders/info` with your `custom_id` before retrying — the order may exist. |
 
 <Note>
-  An order that was accepted and fails later is not an HTTP error. It ends `failed` or `cancelled`, the money comes back in `refund`, and `fail_reason`, `fail_side` and `fail_message` say why. Every code and what to do about it is listed under [why an order failed](/api-reference/get-orders#fail-reasons).
+  An order that was accepted and fails later is not an HTTP error. It ends `failed` or `cancelled`, the money comes back in `refund`, and `fail_reason`, `fail_side` and `fail_message` say why. When the reason is `unavailable`, `fail_cause` narrows it down. Every code and what to do about it is listed under [why an order failed](/api-reference/get-orders#fail-reasons).
 </Note>
 
 ## P2P listing

@@ -1587,6 +1587,7 @@
                       "fail_reason": null,
                       "fail_side": null,
                       "fail_message": null,
+                      "fail_cause": null,
                       "created_at": "2026-06-29T17:12:04Z",
                       "updated_at": "2026-06-29T17:15:40Z",
                       "items": [
@@ -2228,6 +2229,7 @@
                       "fail_reason": null,
                       "fail_side": null,
                       "fail_message": null,
+                      "fail_cause": null,
                       "created_at": "2026-06-29T17:12:04Z",
                       "updated_at": "2026-06-29T17:15:40Z",
                       "items": []
@@ -2301,6 +2303,7 @@
                   "fail_reason": null,
                   "fail_side": null,
                   "fail_message": null,
+                  "fail_cause": null,
                   "created_at": "2026-06-29T17:12:04Z",
                   "updated_at": "2026-06-29T17:15:40Z",
                   "items": [
@@ -7662,6 +7665,25 @@
             ],
             "description": "One English sentence: what happened and what to do. Safe to show to a person; branch on `fail_reason`, since the wording can change. `null` unless `status` is `failed` or `cancelled`.",
             "example": "The recipient's Steam inventory is private, so the trade could not be sent. Set Inventory to Public in the recipient's Steam privacy settings and buy again."
+          },
+          "fail_cause": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "offer_not_sent",
+              "seller_did_not_deliver",
+              "recipient_cannot_trade",
+              "invalid_trade_url",
+              "price_changed",
+              "listing_gone",
+              "cancelled_by_buyer",
+              "temporary_problem",
+              "unknown",
+              null
+            ],
+            "description": "What stood behind `fail_reason: unavailable`. `null` for every other `fail_reason` and while the order has not failed. `offer_not_sent`: the trade offer could not be sent, side not known. `seller_did_not_deliver`: the seller could not hand over the item. `recipient_cannot_trade`: the recipient's Steam account cannot trade. `invalid_trade_url`: the recipient's trade URL is no longer valid. `price_changed`: the price changed first. `listing_gone`: the listing was taken first. `cancelled_by_buyer`: you cancelled. `temporary_problem`: retry shortly or buy another listing. `unknown`: no more specific cause is known; treat a value you do not know the same way."
           },
           "refund": {
             "description": "Refund credited for this order, or `null` if none. A `cancelled` or `failed` order is ALWAYS refunded — this field is the receipt, so you never have to infer it from the status or reconcile against your balance.",

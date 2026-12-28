@@ -4,6 +4,14 @@ sidebarTitle: "Overview"
 description: "Product updates, new features, and fixes for the CSBoard API."
 ---
 
+<Update label="December 28, 2026">
+
+## New features
+
+- Buy orders have a new field, `fail_cause`. When `fail_reason` is `unavailable`, it says what stood behind it: `offer_not_sent`, `seller_did_not_deliver`, `recipient_cannot_trade`, `invalid_trade_url`, `price_changed`, `listing_gone`, `cancelled_by_buyer`, `temporary_problem` or `unknown`. It is in [`GET /v1/orders`](/api-reference/get-orders#fail-causes), `GET /v1/orders/info`, `GET /v1/orders/{id}` and the `order.updated` webhook, for past orders too. No existing field changed: these orders still report `fail_reason: unavailable`.
+
+</Update>
+
 <Update label="December 22, 2026">
 
 ## New features

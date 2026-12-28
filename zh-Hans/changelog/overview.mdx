@@ -4,6 +4,14 @@ sidebarTitle: "概览"
 description: "CSBoard API 的产品更新、新功能和修复。"
 ---
 
+<Update label="2026 年 12 月 28 日">
+
+## 新功能
+
+- 购买订单新增字段 `fail_cause`。当 `fail_reason` 为 `unavailable` 时，它说明背后的具体原因：`offer_not_sent`、`seller_did_not_deliver`、`recipient_cannot_trade`、`invalid_trade_url`、`price_changed`、`listing_gone`、`cancelled_by_buyer`、`temporary_problem` 或 `unknown`。该字段出现在 [`GET /v1/orders`](/zh-Hans/api-reference/get-orders#fail-causes)、`GET /v1/orders/info`、`GET /v1/orders/{id}` 以及 `order.updated` webhook 中，历史订单同样适用。现有字段没有变化：这些订单仍返回 `fail_reason: unavailable`。
+
+</Update>
+
 <Update label="2026 年 12 月 22 日">
 
 ## 新功能

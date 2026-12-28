@@ -144,6 +144,7 @@ Every delivery has the same envelope. `data` is exactly the object `GET /v1/orde
     "fail_reason": null,
     "fail_side": null,
     "fail_message": null,
+    "fail_cause": null,
     "refund": null,
     "created_at": "2026-07-31T12:03:58.000Z",
     "updated_at": "2026-07-31T12:04:11.000Z",
@@ -201,6 +202,7 @@ Every delivery has the same envelope. `data` is exactly the object `GET /v1/orde
 | `fail_reason` | string \| null | **Why the order failed.** A code such as `recipient_inventory_private` or `listing_gone`, set when `status` is `failed` or `cancelled`, `null` otherwise. The [list of codes](/api-reference/get-orders#fail-reasons) may grow: treat a value you do not know as `unavailable`. |
 | `fail_side` | string \| null | Who has to act on the failure: `recipient` · `seller` · `buyer` · `market`. |
 | `fail_message` | string \| null | One English sentence: what happened and what to do. Show it; branch on `fail_reason`. |
+| `fail_cause` | string \| null | Set only when `fail_reason` is `unavailable`, `null` otherwise: what stood behind it, such as `offer_not_sent` or `temporary_problem`. See the [list of causes](/api-reference/get-orders#fail-causes). |
 | `refund` | object \| null | `{ amount_usd, refunded_at, partial }` once money has gone back. `null` means no refund credited — not "refund pending". `partial: true` means one leg of a basket died and we returned less than the full charge. |
 | `created_at` / `updated_at` | string (ISO 8601, UTC) | Order timestamps. |
 | `items` | array | Per-item detail, below. |

@@ -76,6 +76,9 @@ orders 端点返回您的购买历史，按时间倒序排列，使用键集分�
     <ResponseField name="fail_message" type="string | null">
       一句英文说明：发生了什么、该怎么做。可展示给用户；程序逻辑请依据 `fail_reason`，因为措辞可能会变。`status` 不是 `failed` 或 `cancelled` 时为 `null`。
     </ResponseField>
+    <ResponseField name="fail_cause" type="string | null">
+      仅当 `fail_reason` 为 `unavailable` 时有值，否则为 `null`：说明背后的具体原因，例如 `offer_not_sent` 或 `temporary_problem`。参见[原因列表](/zh-Hans/api-reference/get-orders#fail-causes)。
+    </ResponseField>
     <ResponseField name="created_at" type="datetime" required>
       ISO 8601 创建时间戳。
     </ResponseField>
@@ -150,6 +153,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
       "fail_reason": null,
       "fail_side": null,
       "fail_message": null,
+      "fail_cause": null,
       "created_at": "2026-06-29T17:12:04Z",
       "updated_at": "2026-06-29T17:15:40Z",
       "items": [
@@ -207,11 +211,12 @@ Webhook 包含相同的字段，但如果撤回后 `status` 仍为 `delivered`�
 <a id="fail-reasons" />
 ## 订单失败的原因
 
-状态为 `failed` 或 `cancelled` 的订单会用三个字段说明原因。其他任何状态下，这三个字段都为 `null`。
+状态为 `failed` 或 `cancelled` 的订单会用以下字段说明原因。其他任何状态下，这些字段都为 `null`。
 
 - `fail_reason` —— 用于程序分支判断的代码，取值见下表。
 - `fail_side` —— 需要采取行动的一方：`recipient`、`seller`、`buyer` 或 `market`。
 - `fail_message` —— 一句英文说明：发生了什么、该怎么做。可展示给用户；程序逻辑请依据 `fail_reason`。
+- `fail_cause` —— `unavailable` 背后的具体原因，取值见[第二个表格](#fail-causes)。其他 `fail_reason` 下为 `null`。
 
 | `fail_reason` | `fail_side` | 发生了什么、该怎么做 |
 |---|---|---|
@@ -229,7 +234,7 @@ Webhook 包含相同的字段，但如果撤回后 `status` 仍为 `delivered`�
 | `cancelled_by_buyer` | `buyer` | 订单已按您的请求取消。 |
 | `listing_gone` | `market` | 在购买完成之前，该挂单已在别处售出。请购买其他挂单。 |
 | `market_unavailable` | `market` | 该挂单所在的市场暂时不可用。请稍后重试。 |
-| `unavailable` | `market` | 物品无法交付，且没有更具体的原因。 |
+| `unavailable` | `market` | 物品无法交付。具体原因见 [`fail_cause`](#fail-causes)。 |
 
 该列表可能会扩充。遇到不认识的 `fail_reason` 时，请按 `unavailable` 处理。逐件商品的 `return_reason` 保持不变。
 
@@ -242,6 +247,7 @@ Webhook 包含相同的字段，但如果撤回后 `status` 仍为 `delivered`�
   "fail_reason": "recipient_inventory_private",
   "fail_side": "recipient",
   "fail_message": "The recipient's Steam inventory is private, so the trade could not be sent. Set Inventory to Public in the recipient's Steam privacy settings and buy again.",
+  "fail_cause": null,
   "refund": {
     "amount_usd": 0.24,
     "refunded_at": "2026-10-25T20:53:26.386Z",
@@ -249,6 +255,23 @@ Webhook 包含相同的字段，但如果撤回后 `status` 仍为 `delivered`�
   }
 }
 ```
+
+<a id="fail-causes" />
+### `unavailable` 背后的原因
+
+当 `fail_reason` 为 `unavailable` 时，`fail_cause` 给出更具体的原因。`fail_reason`、`fail_side` 和 `fail_message` 保持不变，忽略此字段不会有任何影响。其他 `fail_reason` 下该字段为 `null`。遇到不认识的值时请按 `unknown` 处理。
+
+| `fail_cause` | 发生了什么、该怎么做 |
+|---|---|
+| `offer_not_sent` | 交易报价未能发出，且无法确定是哪一方的问题。请购买其他挂单。如果同一收货方反复出现，请检查该账户。 |
+| `seller_did_not_deliver` | 卖家未能交出物品。请购买其他挂单。 |
+| `recipient_cannot_trade` | 收货方的 Steam 账户目前无法交易。在 Steam 解除限制之前，为该账户再次购买仍会失败。 |
+| `invalid_trade_url` | 收货方的交易链接已失效。请获取最新链接后重新购买。 |
+| `price_changed` | 购买完成前价格发生了变化。请购买其他挂单。 |
+| `listing_gone` | 购买完成前该挂单已被取走。请购买其他挂单。 |
+| `cancelled_by_buyer` | 您在交付前取消了订单。 |
+| `temporary_problem` | 临时问题导致购买未完成。请稍后重试或购买其他挂单。 |
+| `unknown` | 没有更具体的原因。 |
 
 ## 错误代码
 

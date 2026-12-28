@@ -4,6 +4,14 @@ sidebarTitle: "Обзор"
 description: "Обновления продукта, новые возможности и исправления CSBoard API."
 ---
 
+<Update label="28 декабря 2026">
+
+## Новые возможности
+
+- У заказов на покупку появилось поле `fail_cause`. Когда `fail_reason` — `unavailable`, оно говорит, что за этим стояло: `offer_not_sent`, `seller_did_not_deliver`, `recipient_cannot_trade`, `invalid_trade_url`, `price_changed`, `listing_gone`, `cancelled_by_buyer`, `temporary_problem` или `unknown`. Поле есть в [`GET /v1/orders`](/ru/api-reference/get-orders#fail-causes), `GET /v1/orders/info`, `GET /v1/orders/{id}` и вебхуке `order.updated`, в том числе у прошлых заказов. Существующие поля не изменились: такие заказы по-прежнему отдают `fail_reason: unavailable`.
+
+</Update>
+
 <Update label="22 декабря 2026">
 
 ## Новые возможности

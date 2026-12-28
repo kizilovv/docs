@@ -76,6 +76,9 @@ openapi: "GET /orders"
     <ResponseField name="fail_message" type="string | null">
       Одно предложение на английском: что произошло и что делать. Показывайте его человеку, а логику стройте по `fail_reason` — формулировка может меняться. `null`, если `status` не `failed` и не `cancelled`.
     </ResponseField>
+    <ResponseField name="fail_cause" type="string | null">
+      Заполнено, только когда `fail_reason` — `unavailable`, иначе `null`: что за этим стояло, например `offer_not_sent` или `temporary_problem`. См. [список причин](/ru/api-reference/get-orders#fail-causes).
+    </ResponseField>
     <ResponseField name="created_at" type="datetime" required>
       Временная метка создания в ISO 8601.
     </ResponseField>
@@ -150,6 +153,7 @@ curl "https://csboard.com/v1/orders?status=completed&limit=50" \
       "fail_reason": null,
       "fail_side": null,
       "fail_message": null,
+      "fail_cause": null,
       "created_at": "2026-06-29T17:12:04Z",
       "updated_at": "2026-06-29T17:15:40Z",
       "items": [
@@ -207,11 +211,12 @@ Steam позволяет любой из сторон откатить трей�
 <a id="fail-reasons" />
 ## Почему заказ не выполнен
 
-Заказ со статусом `failed` или `cancelled` объясняет причину в трёх полях. При любом другом статусе все три равны `null`.
+Заказ со статусом `failed` или `cancelled` объясняет причину в полях ниже. При любом другом статусе все они равны `null`.
 
 - `fail_reason` — код для ветвления логики, из таблицы ниже.
 - `fail_side` — кто должен действовать: `recipient`, `seller`, `buyer` или `market`.
 - `fail_message` — одно предложение на английском: что произошло и что делать. Показывайте его человеку, а логику стройте по `fail_reason`.
+- `fail_cause` — что стояло за `unavailable`, из [второй таблицы](#fail-causes). При любом другом `fail_reason` — `null`.
 
 | `fail_reason` | `fail_side` | Что произошло и что делать |
 |---|---|---|
@@ -229,7 +234,7 @@ Steam позволяет любой из сторон откатить трей�
 | `cancelled_by_buyer` | `buyer` | Заказ отменён по вашему запросу. |
 | `listing_gone` | `market` | Листинг продали в другом месте раньше, чем прошла покупка. Купите другой листинг. |
 | `market_unavailable` | `market` | Маркетплейс, где находился листинг, был недоступен. Повторите чуть позже. |
-| `unavailable` | `market` | Предмет не удалось доставить, точная причина неизвестна. |
+| `unavailable` | `market` | Предмет не удалось доставить. Что за этим стояло, смотрите в [`fail_cause`](#fail-causes). |
 
 Список может пополняться. Незнакомый вам `fail_reason` обрабатывайте как `unavailable`. `return_reason` на уровне предмета не изменился.
 
@@ -242,6 +247,7 @@ Steam позволяет любой из сторон откатить трей�
   "fail_reason": "recipient_inventory_private",
   "fail_side": "recipient",
   "fail_message": "The recipient's Steam inventory is private, so the trade could not be sent. Set Inventory to Public in the recipient's Steam privacy settings and buy again.",
+  "fail_cause": null,
   "refund": {
     "amount_usd": 0.24,
     "refunded_at": "2026-10-25T20:53:26.386Z",
@@ -249,6 +255,23 @@ Steam позволяет любой из сторон откатить трей�
   }
 }
 ```
+
+<a id="fail-causes" />
+### Что стоит за `unavailable`
+
+Когда `fail_reason` — `unavailable`, причину уточняет `fail_cause`. Поля `fail_reason`, `fail_side` и `fail_message` остаются прежними: если не читать новое поле, ничего не изменится. При любом другом `fail_reason` оно `null`. Незнакомое значение обрабатывайте как `unknown`.
+
+| `fail_cause` | Что произошло и что делать |
+|---|---|
+| `offer_not_sent` | Обмен не удалось отправить, и неизвестно, на чьей стороне причина. Купите другой листинг. Если это повторяется у одного получателя, проверьте его аккаунт. |
+| `seller_did_not_deliver` | Продавец не смог передать предмет. Купите другой листинг. |
+| `recipient_cannot_trade` | Steam-аккаунт получателя сейчас не может обмениваться. Новые покупки для него не пройдут, пока Steam не снимет ограничение. |
+| `invalid_trade_url` | Trade URL получателя больше не действует. Возьмите актуальную ссылку и купите заново. |
+| `price_changed` | Цена изменилась до завершения покупки. Купите другой листинг. |
+| `listing_gone` | Листинг забрали до завершения покупки. Купите другой листинг. |
+| `cancelled_by_buyer` | Вы отменили заказ до доставки. |
+| `temporary_problem` | Покупке помешала временная проблема. Повторите чуть позже или купите другой листинг. |
+| `unknown` | Более точная причина неизвестна. |
 
 ## Коды ошибок
 

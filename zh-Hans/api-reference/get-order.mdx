@@ -46,6 +46,9 @@ openapi: "GET /orders/{id}"
 <ResponseField name="fail_message" type="string | null">
   一句英文说明：发生了什么、该怎么做。可原样展示；程序逻辑请依据 `fail_reason`，因为措辞可能会变。
 </ResponseField>
+<ResponseField name="fail_cause" type="string | null">
+  仅当 `fail_reason` 为 `unavailable` 时有值，否则为 `null`：说明背后的具体原因，例如 `offer_not_sent` 或 `temporary_problem`。参见[原因列表](/zh-Hans/api-reference/get-orders#fail-causes)。
+</ResponseField>
 <ResponseField name="created_at" type="datetime" required />
 <ResponseField name="updated_at" type="datetime | null" />
 <ResponseField name="items" type="OrderItem[]" required>
@@ -76,6 +79,7 @@ curl https://csboard.com/v1/orders/ord_01J9Z3K8Q2 \
   "fail_reason": null,
   "fail_side": null,
   "fail_message": null,
+  "fail_cause": null,
   "created_at": "2026-06-29T17:12:04Z",
   "updated_at": "2026-06-29T17:15:40Z",
   "items": [
