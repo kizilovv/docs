@@ -57,6 +57,10 @@ tag: "仅限邀请"
 }
 ```
 
+### POST /v1/sell/quotes/base
+
+将客户的 Steam 交易链接提交至 [Instant Sell Base](/zh-Hans/api-reference/post-sell-quotes-base)，即可在表格中比较每件物品单独估算的最优净价（`price_usd`）和考虑交易分组的网站基础价（`site_price_usd`）。两者均不含个人奖励。下单前请通过 `POST /v1/sell/quotes` 获取商户账户的实际报价。
+
 ### POST /v1/sell/quotes
 
 ```json
@@ -147,5 +151,5 @@ tag: "仅限邀请"
 
 ## 限制
 
-- 报价：每个密钥每分钟 10 次请求（库存扫描开销较大）。
+- `/sell/quotes` 与 `/sell/quotes/base` 共享每个密钥每分钟 10 次的请求限额。
 - 订单：每个密钥的每分钟订单数、活跃订单数和每日成交额均不设上限。同一卖家同一时间只能有一个未完成的报价（`409 active_order_exists`）。每单物品上限见 `GET /v1/sell/status` 中的 `max_items_per_order`。

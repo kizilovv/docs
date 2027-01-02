@@ -1,0 +1,67 @@
+---
+title: "Instant Sell Base for spreadsheets"
+sidebarTitle: "POST /sell/quotes/base"
+description: "Compare individual net estimates with base site prices for the same Steam inventory, without personal bonuses."
+openapi: "POST /sell/quotes/base"
+---
+
+Use one request per customer and game. This endpoint sends no trade offers and reserves no price. Before selling, request your merchant quote through [`POST /v1/sell/quotes`](/api-reference/post-sell-quotes).
+
+Use a key with Instant Sell access. Send the customer's Steam `trade_url` and optionally `app_id` (`730` for CS2 by default, `570` for Dota 2 or `252490` for Rust). Other fields, including `split` and promo codes, return `400 invalid_request`.
+
+## Choosing your columns
+
+| Field | Meaning |
+| --- | --- |
+| `items[].price_usd` | Best available net estimate for the asset priced individually. |
+| `items[].site_price_usd` | The asset's base site price. Grouping items into fewer trades can lower this price. |
+| `total_usd` and `site_total_usd` | Sums of the respective columns in USD. The full basket may sell for a different amount. |
+| `quoted_at` | Original quote time in UTC. Reading a cached snapshot preserves this timestamp. It is `null` when unknown. |
+
+Both figures include the standard Instant Sell fee. Do not subtract it again. Neither includes welcome incentives, rank benefits, promo codes or personal adjustments. Use `app_id` and `asset_id` together to identify a row. Keep asset IDs as text. Two items can share the same name.
+
+## Example request and response
+
+```bash
+curl --request POST https://csboard.com/v1/sell/quotes/base \
+  --header "Authorization: Bearer $CSBOARD_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{"trade_url":"https://steamcommunity.com/tradeoffer/new/?partner=123456789&token=AbCdEfGh","app_id":730}'
+```
+
+```json
+{
+  "indicative": true,
+  "quoted_at": "2027-01-02T08:00:00.000Z",
+  "total_usd": 577.88,
+  "site_total_usd": 577.5,
+  "items": [
+    {
+      "asset_id": "41165110534",
+      "app_id": 730,
+      "market_hash_name": "AK-47 | Redline (Field-Tested)",
+      "price_usd": 95.38,
+      "site_price_usd": 95,
+      "float": 0.23,
+      "phase": null
+    },
+    {
+      "asset_id": "41165110599",
+      "app_id": 730,
+      "market_hash_name": "★ Bayonet | Doppler (Factory New)",
+      "price_usd": 482.5,
+      "site_price_usd": 482.5,
+      "float": 0.014,
+      "phase": "Phase 2"
+    }
+  ]
+}
+```
+
+Here the first item is worth USD 95.38 individually and USD 95 in the site's inventory view. The difference across the sheet is 38 cents.
+
+## Refreshing a sheet
+
+Keep your API key on your server, outside the shared sheet. Repeated requests within two minutes can return the same snapshot. Estimates use the bids available at quote time. Empty `items` means no positive quotes are available. Keep the last successful snapshot and its timestamp if a refresh fails.
+
+Both quote endpoints share 10 requests per minute per key. On `429`, wait for `Retry-After`. On `502 inventory_unavailable`, retry later. Request a fresh [merchant quote](/api-reference/post-sell-quotes) before placing an order.

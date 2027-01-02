@@ -5355,6 +5355,151 @@
         }
       }
     },
+    "/sell/quotes/base": {
+      "post": {
+        "tags": [
+          "Instant Sell"
+        ],
+        "summary": "Estimate base Instant Sell prices",
+        "operationId": "estimateBaseSellPrices",
+        "description": "For merchant spreadsheets. Compare the best net price for each asset with its base site price in a single inventory snapshot. Both exclude personal adjustments, codes, tier and welcome bonuses. No trade or price lock. Call POST /sell/quotes before selling. Both reads share 10 requests per minute per key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaseSellQuoteRequest"
+              },
+              "example": {
+                "trade_url": "https://steamcommunity.com/tradeoffer/new/?partner=123456789&token=AbCdEfGh",
+                "app_id": 730
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Indicative net prices in USD for assets with a positive base quote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseSellQuote"
+                },
+                "example": {
+                  "indicative": true,
+                  "quoted_at": "2027-01-02T08:00:00.000Z",
+                  "total_usd": 577.88,
+                  "site_total_usd": 577.5,
+                  "items": [
+                    {
+                      "asset_id": "41165110534",
+                      "app_id": 730,
+                      "market_hash_name": "AK-47 | Redline (Field-Tested)",
+                      "price_usd": 95.38,
+                      "site_price_usd": 95,
+                      "float": 0.23,
+                      "phase": null
+                    },
+                    {
+                      "asset_id": "41165110599",
+                      "app_id": 730,
+                      "market_hash_name": "★ Bayonet | Doppler (Factory New)",
+                      "price_usd": 482.5,
+                      "site_price_usd": 482.5,
+                      "float": 0.014,
+                      "phase": "Phase 2"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body, unsupported fields or malformed Steam trade URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "detail"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_trade_url"
+                      ]
+                    },
+                    "detail": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "code": "invalid_trade_url",
+                  "detail": "The trade URL is malformed or does not resolve to a Steam account."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Selling permission, IP allowlist or settled-balance check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/paths/~1sell~1quotes/post/responses/422"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Steam inventory is temporarily unavailable — retry shortly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "inventory_unavailable",
+                  "detail": "Steam inventory is temporarily unavailable — retry shortly."
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/paths/~1sell~1quotes/post/responses/503"
+          }
+        }
+      }
+    },
     "/sell/orders": {
       "post": {
         "tags": [
@@ -8438,6 +8583,120 @@
             "type": "string",
             "format": "date-time",
             "description": "Quotes are good for about two minutes."
+          }
+        }
+      },
+      "BaseSellQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trade_url"
+        ],
+        "properties": {
+          "trade_url": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 300,
+            "description": "The customer's Steam trade URL."
+          },
+          "app_id": {
+            "$ref": "#/components/schemas/SellQuoteRequest/properties/app_id"
+          }
+        }
+      },
+      "BaseSellQuoteItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "app_id",
+          "market_hash_name",
+          "price_usd",
+          "site_price_usd",
+          "float",
+          "phase"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Steam asset ID. Keep it as text in spreadsheets."
+          },
+          "app_id": {
+            "type": "integer",
+            "enum": [
+              730,
+              570,
+              252490
+            ]
+          },
+          "market_hash_name": {
+            "type": "string"
+          },
+          "price_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Best available net estimate for this asset priced individually, in USD."
+          },
+          "site_price_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Base site price in USD for this inventory, including trade grouping preferences."
+          },
+          "float": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Wear value, when known."
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Doppler phase, when known and consistent."
+          }
+        }
+      },
+      "BaseSellQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "indicative",
+          "quoted_at",
+          "total_usd",
+          "site_total_usd",
+          "items"
+        ],
+        "properties": {
+          "indicative": {
+            "type": "boolean",
+            "const": true,
+            "description": "For comparison only. This estimate does not reserve an offer or determine merchant credit."
+          },
+          "quoted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Oldest known inventory quote time in UTC. Null if unavailable. Cache reads preserve the original timestamp."
+          },
+          "total_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Sum of price_usd, in USD. Individual estimates may require different trades."
+          },
+          "site_total_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Sum of site_price_usd for the returned items."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BaseSellQuoteItem"
+            }
           }
         }
       },

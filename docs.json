@@ -78,6 +78,7 @@
                 "pages": [
                   "api-reference/get-sell-status",
                   "api-reference/post-sell-quotes",
+                  "api-reference/post-sell-quotes-base",
                   "api-reference/post-sell-orders",
                   "api-reference/get-sell-orders",
                   "api-reference/get-sell-order",
@@ -197,6 +198,12 @@
                 ]
               },
               {
+                "group": "Instant Sell",
+                "pages": [
+                  "ru/api-reference/post-sell-quotes-base"
+                ]
+              },
+              {
                 "group": "P2P",
                 "pages": [
                   "ru/api-reference/get-p2p-inventory",
@@ -288,6 +295,12 @@
                   "zh-Hans/api-reference/get-orders",
                   "zh-Hans/api-reference/get-orders-info",
                   "zh-Hans/api-reference/get-order"
+                ]
+              },
+              {
+                "group": "Instant Sell",
+                "pages": [
+                  "zh-Hans/api-reference/post-sell-quotes-base"
                 ]
               },
               {

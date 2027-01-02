@@ -5,7 +5,9 @@ description: "Price every CS2, Dota 2 or Rust item in a seller's Steam inventory
 openapi: "POST /sell/quotes"
 ---
 
-Quote a seller's inventory before you sell it. Every item the CSBoard network will buy right now comes back with `price_usd`, the exact amount your balance is credited for it. Items nobody will buy are left out.
+Quote a seller's inventory before you sell it. Each eligible item comes back with `price_usd`, the current net quote for your account. A buyer may change its offer before you place the order. Use `min_total_usd` when creating the order to set your minimum.
+
+For spreadsheet comparisons, use [Instant Sell Base](/api-reference/post-sell-quotes-base). Both quote endpoints share the same limit of 10 requests per minute per key.
 
 **Authentication required.** Send your key as `Authorization: Bearer csb_pub_...`.
 
@@ -39,7 +41,7 @@ Quote a seller's inventory before you sell it. Every item the CSBoard network wi
     </ResponseField>
     <ResponseField name="market_hash_name" type="string" required />
     <ResponseField name="price_usd" type="number" required>
-      Exactly what your balance is credited for this item, in USD. The order books this same price.
+      Current net amount in USD for your account. Check the accepted amount on the order.
     </ResponseField>
     <ResponseField name="float" type="number | null">
       CS2 float, when known. Always `null` for Dota 2 and Rust.

@@ -1,0 +1,67 @@
+---
+title: "用于电子表格的 Instant Sell Base"
+sidebarTitle: "POST /sell/quotes/base"
+description: "通过客户的 Steam 交易链接，对比单件物品的最优净价与网站基础价。两者均不含个人奖励。"
+openapi: "POST /sell/quotes/base"
+---
+
+每位客户的每款游戏只需一次请求。此接口不会发送交易报价或锁定金额。出售前，请先通过 [`POST /v1/sell/quotes`](/zh-Hans/guides/instant-sell) 获取商户报价。
+
+请使用已开通 Instant Sell 权限的密钥，提交客户的 Steam 交易链接 `trade_url`。可选字段 `app_id` 默认为 CS2 的 `730`，Dota 2 使用 `570`，Rust 使用 `252490`。提交 `split`、优惠码或其他字段会返回 `400 invalid_request`。
+
+## 表格中的价格
+
+| 字段 | 含义 |
+| --- | --- |
+| `items[].price_usd` | 单独估算该物品时可获得的最优净价。 |
+| `items[].site_price_usd` | 网站基础价。网站为减少交易次数而合并物品时，该价格可能更低。 |
+| `total_usd` 和 `site_total_usd` | 两列各自的美元合计。整批出售的实际金额可能不同。 |
+| `quoted_at` | 原始报价时间（UTC）。读取缓存时保留原时间，未知时为 `null`。 |
+
+这两个价格已扣除标准手续费，请勿重复扣减。它们均不含首次出售奖励、等级奖励、优惠码或个性化调整。请将 `asset_id` 保存为文本，并与 `app_id` 一同标识每一行。同名物品的 ID 可能不同。
+
+## 请求和响应示例
+
+```bash
+curl --request POST https://csboard.com/v1/sell/quotes/base \
+  --header "Authorization: Bearer $CSBOARD_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{"trade_url":"https://steamcommunity.com/tradeoffer/new/?partner=123456789&token=AbCdEfGh","app_id":730}'
+```
+
+```json
+{
+  "indicative": true,
+  "quoted_at": "2027-01-02T08:00:00.000Z",
+  "total_usd": 577.88,
+  "site_total_usd": 577.5,
+  "items": [
+    {
+      "asset_id": "41165110534",
+      "app_id": 730,
+      "market_hash_name": "AK-47 | Redline (Field-Tested)",
+      "price_usd": 95.38,
+      "site_price_usd": 95,
+      "float": 0.23,
+      "phase": null
+    },
+    {
+      "asset_id": "41165110599",
+      "app_id": 730,
+      "market_hash_name": "★ Bayonet | Doppler (Factory New)",
+      "price_usd": 482.5,
+      "site_price_usd": 482.5,
+      "float": 0.014,
+      "phase": "Phase 2"
+    }
+  ]
+}
+```
+
+第一件物品单独估算为 95.38 美元，网站基础价为 95 美元。整张表的差额为 0.38 美元。
+
+## 刷新数据
+
+请将密钥保存在服务器上，避免放入共享表格。两分钟内再次查询可能返回同一份快照。估价仅考虑当前可用的报价。若 `items` 为空，表示暂时没有有效的正数报价。刷新失败时，请保留上一次成功的结果及时间戳。
+
+两个报价接口共享每个密钥每分钟 10 次的限额。遇到 `429` 时，请按 `Retry-After` 指示等待。遇到 `502 inventory_unavailable` 时，请稍后重试。创建订单前请重新获取[商户报价](/zh-Hans/guides/instant-sell)。

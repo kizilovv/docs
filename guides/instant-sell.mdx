@@ -20,6 +20,10 @@ tag: "Invite-only"
   Money is credited **only at settlement**, never when the seller accepts. An order showing `received` is money in flight, not money on your balance.
 </Warning>
 
+## Estimate an inventory for a spreadsheet
+
+Send the customer's `trade_url` to [Instant Sell Base](/api-reference/post-sell-quotes-base) to compare individual net prices (`price_usd`) with base site prices (`site_price_usd`). Both exclude personal bonuses. Use `POST /v1/sell/quotes` for the amount your account can receive before placing an order.
+
 ## Choose the game
 
 Send `app_id` on both the quote and the order:
@@ -108,6 +112,7 @@ All endpoints live under `/v1/sell` and use the same `csb_pub_` Bearer key as th
 | --- | --- | --- |
 | `GET` | [`/v1/sell/status`](/api-reference/get-sell-status) | Is selling enabled for this key, and its limits. |
 | `POST` | [`/v1/sell/quotes`](/api-reference/post-sell-quotes) | Quote an inventory. Takes `app_id` and `split`. |
+| `POST` | [`/v1/sell/quotes/base`](/api-reference/post-sell-quotes-base) | Compare indicative per-item and site prices without bonuses. |
 | `POST` | [`/v1/sell/orders`](/api-reference/post-sell-orders) | Sell quoted items. Takes `app_id`, `split`, `min_total_usd`, `external_id` and an `Idempotency-Key` header. |
 | `GET` | [`/v1/sell/orders`](/api-reference/get-sell-orders) | Your sell orders, newest first, paginated like `GET /v1/orders`. Or one order by `?external_id=`. |
 | `GET` | [`/v1/sell/orders/{id}`](/api-reference/get-sell-order) | One order with all its offers. |
@@ -134,5 +139,5 @@ Errors follow the standard `{ "code", "detail" }` envelope. Sell-specific codes:
 
 ## Limits
 
-- Quotes: 10 requests/min per key (inventory scans are expensive).
+- `/sell/quotes` and `/sell/quotes/base` share 10 requests per minute per key.
 - Orders: no per-key limit on orders per minute, open orders or daily volume. One seller can have one open offer at a time (`409 active_order_exists`). The basket limit is `max_items_per_order` in [`GET /v1/sell/status`](/api-reference/get-sell-status).
